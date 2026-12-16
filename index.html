@@ -1,135 +1,111 @@
 <!DOCTYPE html>
+<!-- halatna-v2-pin-sync-pwa -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حالاتنا">
 <title>حالاتنا 💙💗</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --blue:#38bdf8;--blue2:#2563eb;--pink:#fb7185;--pink2:#ec4899;
-  --glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);
-  --stroke:rgba(255,255,255,.14);--txt:#f4f7ff;--muted:rgba(226,234,255,.66);
-  --radius:26px;
-}
+:root{--blue:#38bdf8;--blue2:#2563eb;--pink:#fb7185;--pink2:#ec4899;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);--stroke:rgba(255,255,255,.15);--txt:#f4f7ff;--muted:rgba(226,234,255,.72);--radius:26px}
 *{box-sizing:border-box;font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--txt);min-height:100vh;padding:18px 14px 118px;overflow-x:hidden;
-  background:
-    radial-gradient(900px 520px at 85% -10%,rgba(236,72,153,.34),transparent 60%),
-    radial-gradient(900px 560px at 8% 0%,rgba(37,99,235,.42),transparent 60%),
-    radial-gradient(700px 500px at 50% 115%,rgba(56,189,248,.22),transparent 60%),
-    linear-gradient(165deg,#070b1a,#0b1230 55%,#101a3d);
-  background-attachment:fixed}
+body{margin:0;color:var(--txt);min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 14px calc(122px + env(safe-area-inset-bottom));overflow-x:hidden;background:radial-gradient(900px 520px at 85% -10%,rgba(236,72,153,.34),transparent 60%),radial-gradient(900px 560px at 8% 0%,rgba(37,99,235,.42),transparent 60%),radial-gradient(700px 500px at 50% 115%,rgba(56,189,248,.22),transparent 60%),linear-gradient(165deg,#070b1a,#0b1230 55%,#101a3d);background-attachment:fixed}
 .orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none;z-index:0;animation:drift 14s ease-in-out infinite alternate}
-.orb1{width:280px;height:280px;background:#ec4899;top:-90px;inset-inline-start:-70px}
-.orb2{width:320px;height:320px;background:#2563eb;bottom:-130px;inset-inline-end:-90px;animation-delay:-6s}
+.orb1{width:280px;height:280px;background:#ec4899;top:-90px;inset-inline-start:-70px}.orb2{width:320px;height:320px;background:#2563eb;bottom:-130px;inset-inline-end:-90px;animation-delay:-6s}
 @keyframes drift{from{transform:translateY(0) scale(1)}to{transform:translateY(46px) scale(1.12)}}
-.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto}
-header{text-align:center;margin:4px 0 14px;animation:rise .7s ease both}
-h1{margin:0;font-size:38px;font-weight:900;letter-spacing:.5px;
-  background:linear-gradient(90deg,#7dd3fc,#fff 45%,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);font-size:14px;margin-top:2px}
-#conn{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 14px;border-radius:999px;
-  background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(14px);font-size:13px;color:var(--muted)}
-#conn .dot{width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf24}
-#conn.on .dot{background:#34d399;box-shadow:0 0 12px #34d399}
-#conn.off .dot{background:#f87171;box-shadow:0 0 12px #f87171}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 12px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-@keyframes heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.14)}36%{transform:scale(1)}54%{transform:scale(1.1)}}
-.card{background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--stroke);
-  border-radius:var(--radius);padding:20px;margin:0 auto 16px;backdrop-filter:blur(18px);
-  box-shadow:0 18px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);animation:rise .65s ease both}
-.card h2{margin:0 0 6px;font-size:21px;font-weight:800}
-.small{font-size:13px;color:var(--muted)}
+@keyframes heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.06)}36%{transform:scale(1)}54%{transform:scale(1.04)}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto}
+header{text-align:center;margin:4px 0 14px;animation:rise .7s ease both}
+h1{margin:0;font-size:38px;font-weight:900;background:linear-gradient(90deg,#7dd3fc,#fff 45%,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+#conn{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:7px 15px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(14px);font-size:13px;color:var(--muted)}
+#conn .dot{width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+#conn.on .dot{background:#34d399;box-shadow:0 0 12px #34d399}#conn.off .dot{background:#f87171;box-shadow:0 0 12px #f87171}
+#offline{display:none;margin:0 auto 14px;max-width:680px;text-align:center;background:rgba(248,113,113,.16);border:1px solid rgba(248,113,113,.45);color:#fecaca;border-radius:16px;padding:11px 16px;font-weight:800;position:relative;z-index:2}
+#offline.show{display:block}
+.card{background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--stroke);border-radius:var(--radius);padding:20px;margin:0 auto 16px;backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);animation:rise .55s ease both}
+.card h2{margin:0 0 6px;font-size:21px;font-weight:800}.small{font-size:13px;color:var(--muted);line-height:1.7}
 .hero{text-align:center;padding:30px 20px 24px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-40% -20% auto;height:75%;
-  background:radial-gradient(closest-side,rgba(251,113,133,.34),transparent);pointer-events:none}
-.hero.mine::before{background:radial-gradient(closest-side,rgba(56,189,248,.36),transparent)}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto;height:78%;background:radial-gradient(closest-side,var(--glow,rgba(251,113,133,.34)),transparent);pointer-events:none;transition:background .5s}
 .hero .who{font-size:15px;color:var(--muted);font-weight:700;position:relative}
-.hero .name{font-size:34px;font-weight:900;margin:2px 0 0;position:relative}
-.heroEmoji{font-size:104px;line-height:1.15;margin:8px 0 2px;display:inline-block;animation:floaty 4.5s ease-in-out infinite;
-  filter:drop-shadow(0 16px 26px rgba(0,0,0,.45));position:relative}
+.hero .name{font-size:34px;font-weight:900;margin:2px 0 0;position:relative;word-break:break-word}
+.heroEmoji{font-size:104px;line-height:1.15;margin:8px 0 2px;display:inline-block;animation:floaty 4.5s ease-in-out infinite;filter:drop-shadow(0 16px 26px rgba(0,0,0,.45));position:relative}
 .heroStatus{font-size:27px;font-weight:900;position:relative}
-.heroNeed{display:inline-block;margin-top:10px;padding:8px 18px;border-radius:999px;font-weight:800;font-size:16px;position:relative;
-  background:linear-gradient(90deg,rgba(236,72,153,.32),rgba(251,113,133,.2));border:1px solid rgba(251,113,133,.45)}
+.heroNeed{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:16px;position:relative;background:linear-gradient(90deg,rgba(236,72,153,.32),rgba(251,113,133,.2));border:1px solid rgba(251,113,133,.45)}
 .hero.mine .heroNeed{background:linear-gradient(90deg,rgba(37,99,235,.36),rgba(56,189,248,.2));border-color:rgba(56,189,248,.5)}
-.heroMsg{margin:16px auto 0;max-width:480px;font-size:17px;line-height:1.8;background:rgba(255,255,255,.06);
-  border:1px dashed rgba(255,255,255,.22);border-radius:18px;padding:12px 16px;position:relative}
+.heroMsg{margin:16px auto 0;max-width:480px;font-size:17px;line-height:1.8;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.22);border-radius:18px;padding:12px 16px;position:relative;word-break:break-word}
 .updated{font-size:12.5px;color:var(--muted);margin-top:12px;position:relative}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.stat{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;text-align:start}
-.stat .k{font-size:12px;color:var(--muted);font-weight:700}
-.stat .v{font-size:16.5px;font-weight:800;margin-top:2px;word-break:break-word}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;position:relative}
+.stat{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;text-align:start;min-width:0}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700}.stat .v{font-size:16.5px;font-weight:800;margin-top:2px;word-break:break-word}
 .battwrap{background:rgba(255,255,255,.16);border-radius:99px;height:12px;overflow:hidden;margin-top:7px}
-.battbar{height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#a3e635);transition:width .5s ease}
+.battbar{height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#a3e635);transition:width .5s}
 .battbar.low{background:linear-gradient(90deg,#f87171,#fb923c)}
 label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 7px}
-input,textarea{width:100%;padding:12px 14px;border-radius:15px;border:1px solid var(--stroke);
-  background:rgba(7,11,26,.45);color:var(--txt);font-size:15.5px;outline:none;transition:border .2s,box-shadow .2s;color-scheme:dark}
-input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,.22)}
+input,textarea{width:100%;padding:13px 14px;border-radius:15px;border:1px solid var(--stroke);background:rgba(7,11,26,.5);color:var(--txt);font-size:16px;outline:none;color-scheme:dark;min-height:50px}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+input:disabled,textarea:disabled{opacity:.45}
 textarea{min-height:62px;resize:vertical;line-height:1.7}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--stroke);background:rgba(255,255,255,.06);color:var(--txt);border-radius:999px;
-  padding:9px 15px;font-size:15px;font-weight:700;cursor:pointer;transition:all .18s}
+.chip{border:1px solid var(--stroke);background:rgba(255,255,255,.06);color:var(--txt);border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;min-height:46px;transition:all .18s}
 .chip:active{transform:scale(.94)}
 .chip.sel{background:linear-gradient(90deg,var(--pink2),var(--pink));border-color:transparent;box-shadow:0 8px 20px rgba(236,72,153,.4)}
 .mine .chip.sel{background:linear-gradient(90deg,var(--blue2),var(--blue));box-shadow:0 8px 20px rgba(37,99,235,.45)}
-button.btn{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#fff;border:0;border-radius:16px;
-  padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer;width:100%;margin-top:14px;
-  box-shadow:0 12px 26px rgba(37,99,235,.35);transition:transform .15s,box-shadow .15s}
-button.btn:active{transform:scale(.97)}
+button.btn{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#fff;border:0;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:800;cursor:pointer;width:100%;margin-top:14px;min-height:52px;box-shadow:0 12px 26px rgba(37,99,235,.35);transition:transform .15s}
+button.btn:active{transform:scale(.97)}button.btn:disabled{opacity:.45;box-shadow:none}
 button.btn.pink{background:linear-gradient(90deg,var(--pink2),var(--pink));box-shadow:0 12px 26px rgba(236,72,153,.38)}
-.heartBtn{background:linear-gradient(90deg,#ec4899,#fb7185,#f59e0b);background-size:180% 100%;
-  font-size:20px;font-weight:900;padding:16px;animation:heartbeat 2.6s ease-in-out infinite}
-.heartBtn:active{animation:none;transform:scale(.96)}
-.mini{display:flex;align-items:center;gap:14px}
-.mini .em{font-size:52px;animation:floaty 5s ease-in-out infinite}
-.mini .nm{font-size:20px;font-weight:900}
-.mini .st{color:var(--muted);font-size:14.5px;line-height:1.65}
+button.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--stroke);box-shadow:none}
+.heartBtn{background:linear-gradient(90deg,#ec4899,#fb7185,#f59e0b);font-size:20px;font-weight:900;padding:16px;animation:heartbeat 2.6s ease-in-out infinite}
 .locHead{display:flex;align-items:center;gap:9px;font-weight:900;font-size:18px}
 .liveDot{width:11px;height:11px;border-radius:50%;background:#34d399;animation:pulse 1.8s infinite;flex:none}
-iframe{width:100%;height:230px;border:0;border-radius:18px;margin-top:12px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
-a{color:#7dd3fc}
-ul{padding-inline-start:4px;list-style:none;margin:8px 0}
-li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15.5px}
-li button{width:auto;padding:4px 12px;font-size:12.5px;background:rgba(248,113,113,.18);color:#fca5a5;
-  border:1px solid rgba(248,113,113,.4);border-radius:99px;cursor:pointer;font-weight:800;flex:none}
+iframe{width:100%;height:230px;border:0;border-radius:18px;margin-top:12px;box-shadow:0 10px 26px rgba(0,0,0,.35);background:rgba(255,255,255,.05)}
+a{color:#7dd3fc}ul{padding-inline-start:0;list-style:none;margin:8px 0}
+li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:11px 14px;margin:8px 0;font-size:15.5px;word-break:break-word}
+li button{width:auto;padding:7px 14px;font-size:12.5px;background:rgba(248,113,113,.18);color:#fca5a5;border:1px solid rgba(248,113,113,.4);border-radius:99px;cursor:pointer;font-weight:800;flex:none;min-height:36px}
 img.mem{width:100%;border-radius:18px;margin:8px 0;box-shadow:0 12px 28px rgba(0,0,0,.4)}
-.cd{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px 16px;margin:8px 0;font-size:16px;font-weight:700}
+.cd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:13px 16px;margin:8px 0;font-size:16px;font-weight:700}
 .cd b{font-size:25px;color:#fcd34d}
-.sectionTitle{display:flex;align-items:center;gap:9px}
-.toast{position:fixed;bottom:104px;inset-inline:0;margin:auto;width:fit-content;max-width:90vw;z-index:50;
-  background:rgba(15,23,42,.92);border:1px solid var(--stroke);color:#fff;padding:11px 22px;border-radius:999px;
-  font-weight:800;box-shadow:0 16px 36px rgba(0,0,0,.5);opacity:0;transform:translateY(14px);pointer-events:none;transition:all .3s}
+.toast{position:fixed;bottom:calc(108px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:fit-content;max-width:90vw;z-index:80;background:rgba(15,23,42,.94);border:1px solid var(--stroke);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;box-shadow:0 16px 36px rgba(0,0,0,.5);opacity:0;transform:translateY(14px);pointer-events:none;transition:all .3s;text-align:center}
 .toast.show{opacity:1;transform:none}
-nav.bottom{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));inset-inline:12px;z-index:40;
-  max-width:520px;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:7px;
-  background:rgba(10,15,34,.78);border:1px solid var(--stroke);border-radius:24px;backdrop-filter:blur(20px);
-  box-shadow:0 20px 44px rgba(0,0,0,.5)}
-nav.bottom button{border:0;background:transparent;color:var(--muted);border-radius:18px;padding:10px 4px;
-  font-size:15.5px;font-weight:900;cursor:pointer;transition:all .2s}
+nav.bottom{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));inset-inline:12px;z-index:60;max-width:520px;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:7px;background:rgba(10,15,34,.82);border:1px solid var(--stroke);border-radius:24px;backdrop-filter:blur(20px);box-shadow:0 20px 44px rgba(0,0,0,.5)}
+nav.bottom button{border:0;background:transparent;color:var(--muted);border-radius:18px;padding:10px 4px;font-size:15.5px;font-weight:900;cursor:pointer;min-height:58px;transition:all .2s}
 nav.bottom button .ic{display:block;font-size:21px;line-height:1.25}
-nav.bottom button.sel{color:#fff;background:linear-gradient(90deg,rgba(236,72,153,.85),rgba(251,113,133,.75));
-  box-shadow:0 10px 22px rgba(236,72,153,.4)}
-nav.bottom button.sel.mineBtn{background:linear-gradient(90deg,rgba(37,99,235,.9),rgba(56,189,248,.8));
-  box-shadow:0 10px 22px rgba(37,99,235,.45)}
-nav.bottom button.sel.sharedBtn{background:linear-gradient(90deg,rgba(124,58,237,.9),rgba(236,72,153,.8));
-  box-shadow:0 10px 22px rgba(124,58,237,.45)}
-.view{animation:pop .45s ease both}
-input[type=range]{padding:0;accent-color:var(--pink);height:34px;background:transparent;border:0;box-shadow:none!important}
+nav.bottom button.sel{color:#fff;background:linear-gradient(90deg,rgba(236,72,153,.88),rgba(251,113,133,.78));box-shadow:0 10px 22px rgba(236,72,153,.4)}
+nav.bottom button:focus-visible,.chip:focus-visible,button.btn:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+.view{animation:pop .4s ease both}
+input[type=range]{padding:0;accent-color:var(--pink);height:38px;background:transparent;border:0;box-shadow:none!important}
 .mine input[type=range]{accent-color:var(--blue)}
-@media(max-width:420px){.heroEmoji{font-size:88px}h1{font-size:32px}.grid{grid-template-columns:1fr 1fr}}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(4,7,18,.88);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:20px}
+.pickCard{width:100%;max-width:440px;text-align:center}
+.pickBtn{width:100%;border:1px solid var(--stroke);border-radius:24px;padding:26px 16px;font-size:26px;font-weight:900;color:#fff;cursor:pointer;margin:10px 0;min-height:96px;transition:transform .15s}
+.pickBtn:active{transform:scale(.97)}
+.pickA{background:linear-gradient(135deg,rgba(37,99,235,.85),rgba(56,189,248,.65))}
+.pickB{background:linear-gradient(135deg,rgba(236,72,153,.85),rgba(251,113,133,.65))}
+.pinInput{text-align:center;font-size:30px;letter-spacing:14px;font-weight:900;direction:ltr}
+.skel{border-radius:18px;min-height:110px;background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 60%);background-size:200% 100%;animation:shimmer 1.4s infinite;margin-bottom:14px}
+.empty{text-align:center;padding:18px 10px;color:var(--muted)}
+.empty .big{font-size:52px;display:block;margin-bottom:8px}
+.lockNote{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);border-radius:16px;padding:13px 16px;font-weight:700;line-height:1.8}
+@media(max-width:420px){.heroEmoji{font-size:88px}h1{font-size:32px}.card{padding:17px}}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.hero .name{font-size:29px}}
 </style>
 </head>
 <body>
@@ -138,43 +114,41 @@ input[type=range]{padding:0;accent-color:var(--pink);height:34px;background:tran
 <header>
   <h1>حالاتنا 💙💗</h1>
   <div class="sub">موقعنا الصغير… ديما قراب، واخا المسافة بعيدة</div>
-  <div id="conn"><span class="dot"></span><span id="connTxt">كنتصل…</span></div>
+  <div id="conn" role="status" aria-live="polite"><span class="dot"></span><span id="connTxt">كنتصل…</span></div>
 </header>
+<div id="offline">📴 ما كاينش اتصال بالإنترنت — التعديلات غادي توصل ملي يرجع الاتصال</div>
+<main id="view" aria-live="polite"></main>
 
-<main id="view"></main>
-
-<section id="shared">
+<section id="shared" hidden>
   <div class="card" style="text-align:center">
     <button class="btn pink heartBtn" id="thinkBtn">💗 كنفكر فيك</button>
     <div class="small" style="margin-top:10px" id="thinkInfo"></div>
   </div>
-
+  <div id="sharedLock"></div>
   <div class="card">
-    <h2 class="sectionTitle">⏳ عداداتنا</h2>
+    <h2>⏳ عداداتنا</h2>
     <div id="countdowns"></div>
     <div class="row">
-      <div><label>🤝 يوم اللقاء</label><input type="date" id="cd_meeting"></div>
-      <div><label>🎂 عيد الميلاد</label><input type="date" id="cd_birthday"></div>
+      <div><label for="cd_meeting">🤝 يوم اللقاء</label><input type="date" id="cd_meeting"></div>
+      <div><label for="cd_birthday">🎂 عيد الميلاد</label><input type="date" id="cd_birthday"></div>
     </div>
-    <label>💍 ذكرى خاصة</label><input type="date" id="cd_anniversary">
+    <label for="cd_anniversary">💍 ذكرى خاصة</label><input type="date" id="cd_anniversary">
   </div>
-
   <div class="card">
-    <h2 class="sectionTitle">📝 ملاحظاتنا المشتركة</h2>
+    <h2>📝 ملاحظاتنا المشتركة</h2>
     <div class="small">أفكار، هدايا، بلايص بغينا نمشيو ليهم…</div>
     <ul id="notes"></ul>
     <div class="row" style="grid-template-columns:1fr auto;align-items:end">
-      <input id="noteText" placeholder="زيد ملاحظة جديدة…">
+      <input id="noteText" placeholder="زيد ملاحظة جديدة…" aria-label="ملاحظة جديدة">
       <button class="btn" id="noteAdd" style="margin-top:0;width:auto;padding-inline:22px">زيد ✨</button>
     </div>
   </div>
-
   <div class="card">
-    <h2 class="sectionTitle">📸 ذكرياتنا</h2>
+    <h2>📸 ذكرياتنا</h2>
     <div id="memories"></div>
-    <label>رابط صورة</label>
+    <label for="memUrl">رابط صورة</label>
     <div class="row" style="grid-template-columns:1fr auto;align-items:end">
-      <input id="memUrl" placeholder="https://…">
+      <input id="memUrl" placeholder="https://…" inputmode="url" aria-label="رابط صورة">
       <button class="btn pink" id="memAdd" style="margin-top:0;width:auto;padding-inline:20px">زيد الصورة</button>
     </div>
   </div>
@@ -182,115 +156,153 @@ input[type=range]{padding:0;accent-color:var(--pink);height:34px;background:tran
 </section>
 </div>
 
-<nav class="bottom">
-  <button id="navB"><span class="ic">💗</span>هي</button>
-  <button id="navA" class="mineBtn"><span class="ic">💙</span>أنا</button>
-  <button id="navS" class="sharedBtn"><span class="ic">✨</span>مشترك</button>
+<nav class="bottom" aria-label="التنقل">
+  <button id="navHome" aria-label="الرئيسية"><span class="ic">🏠</span>الرئيسية</button>
+  <button id="navProfile" aria-label="بروفايلي"><span class="ic">👤</span>بروفايلي</button>
+  <button id="navShared" aria-label="مشترك"><span class="ic">✨</span>مشترك</button>
 </nav>
-<div class="toast" id="toast"></div>
+<div id="picker"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-const TOPIC="halatna/fc2ca4d990ba7e716824d033640bc897258e36e5/state";
-const STATUSES=[["بخير","😊"],["مريض/ة","🤒"],["تعبان/ة","😴"],["فرحان/ة","🥰"],["مقلق/ة","😔"],["ناعس/ة","💤"],["كنقرا","📚"],["فالخدمة","💼"]];
+"use strict";
+const BASE="halatna/fc2ca4d990ba7e716824d033640bc897258e36e5";
+const TOPICS={a:BASE+"/sami",b:BASE+"/her",shared:BASE+"/shared",legacy:BASE+"/state"};
+const STATUSES=[["بخير","😊","rgba(52,211,153,.34)"],["مريض/ة","🤒","rgba(248,113,113,.36)"],["تعبان/ة","😴","rgba(167,139,250,.36)"],["فرحان/ة","🥰","rgba(251,191,36,.36)"],["مقلق/ة","😔","rgba(96,165,250,.36)"],["ناعس/ة","💤","rgba(129,140,248,.36)"],["كنقرا","📚","rgba(45,212,191,.34)"],["فالخدمة","💼","rgba(56,189,248,.36)"]];
 const NEEDS=["مكالمة 📞","حضن 🤗","هدوء 🤫","مساعدة 🆘","راحة 🛋️","والو، بخير 💙"];
 const BERLIN={lat:52.5219,lng:13.4132,label:"Alexanderplatz، برلين 🇩🇪"};
 function person(name,city){return{name,status:"بخير",need:NEEDS[5],battery:80,city,sleepSince:"",wakeAt:"",busyUntil:"",medicine:"",message:"",updated:0}}
-let S={rev:0,a:person("سامي","برلين"),b:person("حبيبتي",""),cd:{meeting:"",birthday:"",anniversary:""},notes:[],memories:[],think:{count:0,last:0,by:""},herLoc:{lat:null,lng:null,city:"",updated:0}};
-let client=null,applying=false;
-let profile=localStorage.getItem("halatna-profile")||"b"; /* هي هي الواجهة افتراضيا */
-if(profile!=="a"&&profile!=="b")profile="b";
+/* شرائح منفصلة: كل واحد كينشر غير الشريحة ديالو */
+let slices={
+ a:{rev:0,person:person("سامي","برلين"),pinHash:""},
+ b:{rev:0,person:person("حبيبتي",""),pinHash:"",herLoc:{lat:null,lng:null,city:"",updated:0}},
+ shared:{rev:0,cd:{meeting:"",birthday:"",anniversary:""},notes:[],memories:[],think:{count:0,last:0,by:""}}
+};
+let identity=localStorage.getItem("halatna-identity");
+if(identity!=="a"&&identity!=="b")identity=null;
+let tab="home";
+let client=null,connected=false,initialSync=false,lastSync=0,dirty={};
 const weather={};
 const $=id=>document.getElementById(id);
+const other=()=>identity==="a"?"b":"a";
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmt(ts){return ts?new Date(ts).toLocaleString("ar-MA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"مازال ما تحدثاتش"}
-function ago(ts){
-  if(!ts)return"مازال ما تحدثاتش";
-  const m=Math.floor((Date.now()-ts)/60000);
-  if(m<1)return"دابا نيت ✨";
-  if(m<60)return"قبل "+m+" دقيقة";
-  const h=Math.floor(m/60);
-  if(h<24)return"قبل "+h+(h===1?" ساعة":" سوايع");
-  return fmt(ts);
+function ago(ts){if(!ts)return"مازال ما تحدثاتش";const m=Math.floor((Date.now()-ts)/60000);if(m<1)return"دابا نيت ✨";if(m<60)return"قبل "+m+" دقيقة";const h=Math.floor(m/60);if(h<24)return"قبل "+h+(h===1?" ساعة":" سوايع");return fmt(ts)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function buzz(){if(navigator.vibrate)navigator.vibrate(12)}
+async function hashPin(pin,who){
+  const data=new TextEncoder().encode(pin+":"+who+":halatna-v2");
+  if(crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",data);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  let h=0;for(const c of data)h=(h*31+c)>>>0;return"fallback-"+h;
 }
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)}
-function publish(){if(client&&client.connected)client.publish(TOPIC,JSON.stringify(S),{retain:true,qos:1})}
-function changed(who){if(applying)return;S.rev=Date.now();if(who)S[who].updated=Date.now();publish();render(false)}
+function isUnlocked(who){
+  who=who||identity;if(!who)return false;
+  const h=slices[who].pinHash;
+  return !!h&&localStorage.getItem("halatna-unlocked-"+who)===h;
+}
+function setUnlocked(who){localStorage.setItem("halatna-unlocked-"+who,slices[who].pinHash)}
+function lockProfile(who){localStorage.removeItem("halatna-unlocked-"+who)}
+/* ---------- المزامنة: شريحة لكل واحد ---------- */
+function bump(slice){slice.rev=Math.max(Date.now(),slice.rev+1)}
+const pubTimers={};
+function publishSlice(key,immediate){
+  const send=()=>{
+    if(!client||!connected){dirty[key]=true;return}
+    client.publish(TOPICS[key],JSON.stringify(slices[key]),{retain:true,qos:1},err=>{
+      if(!err){lastSync=Date.now();dirty[key]=false;updateConn()}
+    });
+  };
+  if(immediate){clearTimeout(pubTimers[key]);send()}
+  else{clearTimeout(pubTimers[key]);pubTimers[key]=setTimeout(send,350)}
+}
+function changedOwn(immediate){
+  if(!identity||!isUnlocked())return;
+  bump(slices[identity]);slices[identity].person.updated=Date.now();
+  publishSlice(identity,immediate);render(false);
+}
+function changedShared(immediate){
+  if(!isUnlocked()){toast("🔒 خاصك تفتح بروفيلك بـ PIN باش تعدل المشترك");return false}
+  bump(slices.shared);publishSlice("shared",immediate);render(false);return true;
+}
+function mergeSlice(key,incoming){
+  if(!incoming||typeof incoming.rev!=="number")return false;
+  if(incoming.rev<=slices[key].rev)return false; /* القديم ما كيغلبش الجديد */
+  slices[key]=incoming;lastSync=Date.now();return true;
+}
+function adoptLegacy(old){
+  if(!old||!old.rev)return;
+  if(slices.a.rev||slices.b.rev||slices.shared.rev)return;
+  if(old.a)slices.a.person=Object.assign(person("سامي","برلين"),old.a);
+  if(old.b)slices.b.person=Object.assign(person("حبيبتي",""),old.b);
+  if(old.herLoc)slices.b.herLoc=old.herLoc;
+  slices.shared={rev:old.rev,cd:old.cd||{meeting:"",birthday:"",anniversary:""},notes:old.notes||[],memories:old.memories||[],think:old.think||{count:0,last:0,by:""}};
+  slices.a.rev=old.rev;slices.b.rev=old.rev;
+}
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+let brokerIdx=0,reconnectFails=0,connectTimer=null;
+function updateConn(){
+  const el=$("conn"),txt=$("connTxt");
+  if(connected){el.className="on";txt.textContent="🟢 متصل"+(lastSync?" · آخر مزامنة "+ago(lastSync):"")}
+  else{el.className=reconnectFails?"off":"";txt.textContent="🟡 كيتصل…"}
+  $("offline").classList.toggle("show",!navigator.onLine);
+}
+function connectMQTT(){
+  if(typeof mqtt==="undefined"){setTimeout(connectMQTT,2000);return}
+  clearTimeout(connectTimer);
+  client=mqtt.connect(BROKERS[brokerIdx],{clientId:"halatna-"+Math.random().toString(16).slice(2),reconnectPeriod:2500,clean:true,connectTimeout:9000});
+  connectTimer=setTimeout(()=>{if(!connected)failover()},12000);
+  client.on("connect",()=>{
+    connected=true;reconnectFails=0;clearTimeout(connectTimer);updateConn();
+    client.subscribe([TOPICS.a,TOPICS.b,TOPICS.shared,TOPICS.legacy],{qos:1},()=>{
+      setTimeout(()=>{initialSync=true;render(false)},1400);
+    });
+    /* عاود نشر الشريحة ديالي والمشترك إلا كانو تعديلات معلقة */
+    if(identity&&isUnlocked()&&slices[identity].rev>0)publishSlice(identity,true);
+    if(dirty.shared&&isUnlocked())publishSlice("shared",true);
+  });
+  client.on("reconnect",()=>{connected=false;updateConn();if(++reconnectFails>=4)failover()});
+  client.on("offline",()=>{connected=false;updateConn()});
+  client.on("close",()=>{connected=false;updateConn()});
+  client.on("message",(topic,payload)=>{
+    try{
+      const incoming=JSON.parse(payload.toString());
+      let changed=false;
+      if(topic===TOPICS.a)changed=mergeSlice("a",incoming);
+      else if(topic===TOPICS.b)changed=mergeSlice("b",incoming);
+      else if(topic===TOPICS.shared)changed=mergeSlice("shared",incoming);
+      else if(topic===TOPICS.legacy){adoptLegacy(incoming);changed=true}
+      if(changed){updateConn();render(false);loadWeather()}
+    }catch(e){}
+  });
+}
+function failover(){
+  reconnectFails=0;brokerIdx=(brokerIdx+1)%BROKERS.length;
+  try{client.end(true)}catch(e){}
+  connectMQTT();
+}
+window.addEventListener("online",updateConn);
+window.addEventListener("offline",updateConn);
+/* ---------- العرض ---------- */
 function emojiOf(p){return(STATUSES.find(s=>s[0]===p.status)||["","😊"])[1]}
+function glowOf(p){return(STATUSES.find(s=>s[0]===p.status)||["","","rgba(251,113,133,.34)"])[2]}
 function statBox(k,v){return`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`}
 function battHTML(p){return`<div class="stat"><div class="k">🔋 البطارية</div><div class="v">${p.battery}%</div><div class="battwrap"><div class="battbar ${p.battery<=20?"low":""}" style="width:${p.battery}%"></div></div></div>`}
-function weatherTxt(key){const w=weather[key];return w?`${w.icon} ${w.temp}°`:"…"}
+function weatherTxt(k){const w=weather[k];return w?`${w.icon} ${w.temp}°`:"…"}
 function statsHTML(k){
-  const p=S[k];
-  const boxes=[battHTML(p)];
-  boxes.push(statBox("📍 المدينة",esc(k==="a"?"برلين 🇩🇪":(p.city||S.herLoc.city||"—"))));
+  const p=slices[k].person,boxes=[battHTML(p)];
+  boxes.push(statBox("📍 المدينة",esc(k==="a"?"برلين 🇩🇪":(p.city||slices.b.herLoc.city||"—"))));
   boxes.push(statBox("🌤️ الجو",weatherTxt(k)));
   if(p.busyUntil)boxes.push(statBox("⏰ مشغول/ة حتى",esc(p.busyUntil)));
   if(p.sleepSince||p.wakeAt)boxes.push(statBox("💤 النوم",esc((p.sleepSince?"من "+p.sleepSince:"")+(p.wakeAt?" · يفيق "+p.wakeAt:""))));
   if(p.medicine)boxes.push(statBox("💊 الدواء",esc(p.medicine)));
   return`<div class="grid">${boxes.join("")}</div>`;
 }
-function locationHTML(k){
-  if(k==="a"){
-    return`<div class="card mine">
-      <div class="locHead"><span class="liveDot"></span>📍 موقع ${esc(S.a.name)} دابا</div>
-      <p style="margin:10px 0 2px;font-size:17px;font-weight:800">${BERLIN.label}</p>
-      <div class="small">${BERLIN.lat}, ${BERLIN.lng} · آخر تحديث: <span id="samiLocTime">${ago(Date.now())}</span></div>
-      <iframe loading="lazy" title="موقع سامي" src="https://www.openstreetmap.org/export/embed.html?bbox=13.4032%2C52.5149%2C13.4232%2C52.5289&layer=mapnik&marker=${BERLIN.lat}%2C${BERLIN.lng}"></iframe>
-      <p class="small" style="margin:10px 0 0"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${BERLIN.lat}&mlon=${BERLIN.lng}#map=15/${BERLIN.lat}/${BERLIN.lng}">فتح فالخريطة الكبيرة 🗺️</a></p>
-    </div>`;
-  }
-  const h=S.herLoc;
-  let body;
-  if(h.lat){
-    body=`<p style="margin:10px 0 2px;font-size:17px;font-weight:800">${esc(h.city||"موقعها الحالي")} 📍</p>
-      <div class="small">${h.lat.toFixed(4)}, ${h.lng.toFixed(4)} · آخر تحديث: ${ago(h.updated)}</div>
-      <iframe loading="lazy" title="موقعها" src="https://www.openstreetmap.org/export/embed.html?bbox=${h.lng-.01}%2C${h.lat-.007}%2C${h.lng+.01}%2C${h.lat+.007}&layer=mapnik&marker=${h.lat}%2C${h.lng}"></iframe>
-      <p class="small" style="margin:10px 0 0"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lng}#map=14/${h.lat}/${h.lng}">فتح فالخريطة الكبيرة 🗺️</a></p>`;
-  }else if(h.city){
-    body=`<p style="margin:10px 0 2px;font-size:17px;font-weight:800">${esc(h.city)} 📍</p>
-      <div class="small">آخر تحديث: ${ago(h.updated)}</div>`;
-  }else{
-    body=`<p class="small" style="margin:10px 0 0">مازال ما بيناتش موقعها 🌸</p>`;
-  }
-  const controls=profile==="b"?`
-      <button class="btn pink" id="geoBtn">📍 بيني موقعي دابا</button>
-      <label>ولا كتبي مدينتك بيدك</label>
-      <input id="herCity" placeholder="المدينة…" value="${esc(h.city||"")}">`:"";
-  return`<div class="card">
-      <div class="locHead"><span class="liveDot"></span>📍 موقع ${esc(S.b.name)} دابا</div>
-      ${body}${controls}
-    </div>`;
-}
-function editorHTML(k){
-  const p=S[k],mine=k==="a";
-  return`<div class="card ${mine?"mine":""}">
-    <h2>${mine?"💙":"💗"} عدّل حالتك</h2>
-    <div class="small">أي تغيير كيتبدل عند الطرف الآخر فنفس اللحظة ✨</div>
-    <label>الاسم</label><input data-k="${k}" data-f="name" value="${esc(p.name)}">
-    <label>الحالة / المزاج</label>
-    <div class="chips">${STATUSES.map(s=>`<button type="button" class="chip ${s[0]===p.status?"sel":""}" data-chip="status" data-k="${k}" data-v="${esc(s[0])}">${s[1]} ${esc(s[0])}</button>`).join("")}</div>
-    <label>شنو محتاج/ة دابا</label>
-    <div class="chips">${NEEDS.map(n=>`<button type="button" class="chip ${n===p.need?"sel":""}" data-chip="need" data-k="${k}" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
-    <label>🔋 البطارية: ${p.battery}%</label>
-    <input type="range" min="0" max="100" data-k="${k}" data-f="battery" value="${p.battery}">
-    <button class="btn ${mine?"":"pink"}" data-batt="${k}" style="margin-top:4px">🔋 جيب بطارية هاد الهاتف</button>
-    ${mine?"":`<label>المدينة</label><input data-k="b" data-f="city" value="${esc(p.city)}" placeholder="المدينة…">`}
-    <div class="row">
-      <div><label>💤 ناعس/ة من</label><input type="time" data-k="${k}" data-f="sleepSince" value="${esc(p.sleepSince)}"></div>
-      <div><label>🌅 غادي يفيق/تفيق مع</label><input type="time" data-k="${k}" data-f="wakeAt" value="${esc(p.wakeAt)}"></div>
-    </div>
-    <label>⏰ مشغول/ة حتى (قراية/خدمة)</label><input type="time" data-k="${k}" data-f="busyUntil" value="${esc(p.busyUntil)}">
-    <label>💊 أوقات الدواء</label><input data-k="${k}" data-f="medicine" value="${esc(p.medicine)}" placeholder="مثال: 08:00 و 20:00">
-    <label>💌 رسالة اليوم للآخر</label>
-    <textarea data-k="${k}" data-f="message" placeholder="كتب رسالة صغيرة من القلب…">${esc(p.message)}</textarea>
-  </div>`;
-}
-function heroHTML(k){
-  const p=S[k],mine=k==="a";
-  return`<div class="card hero ${mine?"mine":""}">
-    <div class="who">${mine?"💙 بروفيلي":"💗 حبيبتي"}</div>
+function heroHTML(k,whoLabel){
+  const p=slices[k].person;
+  return`<div class="card hero ${k==="a"?"mine":""}" style="--glow:${glowOf(p)}">
+    <div class="who">${whoLabel}</div>
     <div class="name">${esc(p.name)}</div>
-    <div class="heroEmoji">${emojiOf(p)}</div>
+    <div class="heroEmoji" aria-hidden="true">${emojiOf(p)}</div>
     <div class="heroStatus">${esc(p.status)}</div>
     <div><span class="heroNeed">محتاج/ة دابا: ${esc(p.need)}</span></div>
     ${p.message?`<div class="heroMsg">💌 ${esc(p.message)}</div>`:""}
@@ -298,83 +310,258 @@ function heroHTML(k){
     <div class="updated">آخر تحديث: ${ago(p.updated)}${p.updated?" · "+fmt(p.updated):""}</div>
   </div>`;
 }
-function summaryHTML(k){
-  const p=S[k],mine=k==="a";
+function locationHTML(k,editable){
+  if(k==="a"){
+    return`<div class="card mine">
+      <div class="locHead"><span class="liveDot"></span>📍 موقع ${esc(slices.a.person.name)} دابا</div>
+      <p style="margin:10px 0 2px;font-size:17px;font-weight:800">${BERLIN.label}</p>
+      <div class="small">${BERLIN.lat}, ${BERLIN.lng} · آخر تحديث: ${ago(Date.now())}</div>
+      <iframe loading="lazy" title="موقع سامي" src="https://www.openstreetmap.org/export/embed.html?bbox=13.4032%2C52.5149%2C13.4232%2C52.5289&layer=mapnik&marker=${BERLIN.lat}%2C${BERLIN.lng}"></iframe>
+      <p class="small" style="margin:10px 0 0"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${BERLIN.lat}&mlon=${BERLIN.lng}#map=15/${BERLIN.lat}/${BERLIN.lng}">فتح فالخريطة الكبيرة 🗺️</a></p>
+    </div>`;
+  }
+  const h=slices.b.herLoc;let body;
+  if(h.lat){
+    body=`<p style="margin:10px 0 2px;font-size:17px;font-weight:800">${esc(h.city||"موقعها الحالي")} 📍</p>
+      <div class="small">${(+h.lat).toFixed(4)}, ${(+h.lng).toFixed(4)} · آخر تحديث: ${ago(h.updated)}</div>
+      <iframe loading="lazy" title="موقعها" src="https://www.openstreetmap.org/export/embed.html?bbox=${h.lng-.01}%2C${h.lat-.007}%2C${h.lng+.01}%2C${h.lat+.007}&layer=mapnik&marker=${h.lat}%2C${h.lng}"></iframe>
+      <p class="small" style="margin:10px 0 0"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lng}#map=14/${h.lat}/${h.lng}">فتح فالخريطة الكبيرة 🗺️</a></p>`;
+  }else if(h.city){
+    body=`<p style="margin:10px 0 2px;font-size:17px;font-weight:800">${esc(h.city)} 📍</p><div class="small">آخر تحديث: ${ago(h.updated)}</div>`;
+  }else{
+    body=`<div class="empty"><span class="big">🌸</span>مازال ما بيناتش موقعها</div>`;
+  }
+  const controls=editable?`
+      <button class="btn pink" id="geoBtn">📍 بيني موقعي دابا</button>
+      <label for="herCity">ولا كتبي مدينتك بيدك</label>
+      <input id="herCity" placeholder="المدينة…" value="${esc(h.city||"")}">`:"";
+  return`<div class="card">
+      <div class="locHead"><span class="liveDot"></span>📍 موقع ${esc(slices.b.person.name)} دابا</div>
+      ${body}${controls}
+    </div>`;
+}
+function editorHTML(k){
+  const p=slices[k].person,mine=k==="a";
   return`<div class="card ${mine?"mine":""}">
-    <div class="mini">
-      <div class="em">${emojiOf(p)}</div>
-      <div>
-        <div class="nm">${mine?"💙":"💗"} ${esc(p.name)}</div>
-        <div class="st">${esc(p.status)} · محتاج/ة: ${esc(p.need)}<br>
-        🔋 ${p.battery}% · 📍 ${esc(mine?"برلين 🇩🇪":(p.city||S.herLoc.city||"—"))} · آخر تحديث ${ago(p.updated)}</div>
-      </div>
+    <h2>${mine?"💙":"💗"} بلاصتك الخاصة — عدّل حالتك</h2>
+    <div class="small">غير نتا تقدر تعدل هاد البلاصة 🔒 أي تغيير كيوصل للطرف الآخر فنفس اللحظة ✨</div>
+    <label for="f_name">الاسم</label><input id="f_name" data-f="name" value="${esc(p.name)}">
+    <label>الحالة / المزاج</label>
+    <div class="chips">${STATUSES.map(s=>`<button type="button" class="chip ${s[0]===p.status?"sel":""}" data-chip="status" data-v="${esc(s[0])}" aria-pressed="${s[0]===p.status}">${s[1]} ${esc(s[0])}</button>`).join("")}</div>
+    <label>شنو محتاج/ة دابا</label>
+    <div class="chips">${NEEDS.map(n=>`<button type="button" class="chip ${n===p.need?"sel":""}" data-chip="need" data-v="${esc(n)}" aria-pressed="${n===p.need}">${esc(n)}</button>`).join("")}</div>
+    <label for="f_battery">🔋 البطارية: <span id="battVal">${p.battery}%</span></label>
+    <input type="range" id="f_battery" min="0" max="100" data-f="battery" value="${p.battery}">
+    <button class="btn ${mine?"":"pink"}" id="battBtn" style="margin-top:4px">🔋 جيب بطارية هاد الهاتف</button>
+    ${mine?"":`<label for="f_city">المدينة</label><input id="f_city" data-f="city" value="${esc(p.city)}" placeholder="المدينة…">`}
+    <div class="row">
+      <div><label for="f_sleep">💤 ناعس/ة من</label><input type="time" id="f_sleep" data-f="sleepSince" value="${esc(p.sleepSince)}"></div>
+      <div><label for="f_wake">🌅 غادي يفيق/تفيق مع</label><input type="time" id="f_wake" data-f="wakeAt" value="${esc(p.wakeAt)}"></div>
     </div>
-    ${p.message?`<div class="heroMsg" style="margin-top:14px">💌 ${esc(p.message)}</div>`:""}
+    <label for="f_busy">⏰ مشغول/ة حتى (قراية/خدمة)</label><input type="time" id="f_busy" data-f="busyUntil" value="${esc(p.busyUntil)}">
+    <label for="f_med">💊 أوقات الدواء ديالك</label><input id="f_med" data-f="medicine" value="${esc(p.medicine)}" placeholder="مثال: 08:00 و 20:00">
+    <label for="f_msg">💌 رسالة اليوم للآخر</label>
+    <textarea id="f_msg" data-f="message" placeholder="كتب رسالة صغيرة من القلب…">${esc(p.message)}</textarea>
   </div>`;
 }
+function pinCardHTML(){
+  const k=identity,claimed=!!slices[k].pinHash;
+  if(!initialSync||!connected){
+    return`<div class="card" style="text-align:center"><div class="empty"><span class="big">⏳</span>كنتصل باش نجيب بروفيلك…<br><span class="small">خاص الاتصال يكون خدام باش تفتح ولا تصاوب PIN</span></div></div>`;
+  }
+  if(!claimed){
+    return`<div class="card" style="text-align:center">
+      <h2>🔐 صاوب PIN ديالك</h2>
+      <p class="small">أول مرة: اختار PIN من 4 أرقام. بيه غادي تحمي بلاصتك، وحتى واحد ما يقدر يعدل بروفيلك بلا بيه.</p>
+      <label for="pinNew">PIN جديد</label>
+      <input id="pinNew" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}" placeholder="••••">
+      <label for="pinNew2">عاود نفس PIN</label>
+      <input id="pinNew2" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}" placeholder="••••">
+      <button class="btn ${k==="a"?"":"pink"}" id="pinSetBtn">🔒 حفظ PIN وفتح بلاصتي</button>
+    </div>`;
+  }
+  return`<div class="card" style="text-align:center">
+    <h2>🔒 بلاصتك مسدودة</h2>
+    <p class="small">دخل PIN ديالك باش تعدل بروفيلك. حالة الطرف الآخر كتبقى باينة ليك فالرئيسية بلا PIN.</p>
+    <label for="pinEnter">PIN ديالك</label>
+    <input id="pinEnter" class="pinInput" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" pattern="[0-9]{4}" placeholder="••••">
+    <button class="btn ${k==="a"?"":"pink"}" id="pinUnlockBtn">🔓 فتح بلاصتي</button>
+  </div>`;
+}
+function settingsHTML(){
+  const k=identity;
+  return`<div class="card">
+    <h2>⚙️ الإعدادات</h2>
+    <label>شكون نتا فهاد الهاتف؟</label>
+    <div class="row">
+      <button class="btn ${k==="a"?"":"ghost"}" data-switch="a" style="margin-top:0">سامي 💙</button>
+      <button class="btn ${k==="b"?"pink":"ghost"}" data-switch="b" style="margin-top:0">حبيبتي 💗</button>
+    </div>
+    <p class="small">تبديل الهوية ما كيفتحش بروفيل الآخر: التعديل كيبقى خاص بـ PIN ديال مولاه 🔒</p>
+    ${isUnlocked()?`
+    <label for="pinCur">بدل PIN — الحالي</label>
+    <input id="pinCur" class="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <label for="pinChange">PIN جديد</label>
+    <input id="pinChange" class="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <button class="btn ghost" id="pinChangeBtn">🔐 بدل PIN</button>
+    <button class="btn ghost" id="lockBtn">🔒 سد بلاصتي فهاد الهاتف</button>`:""}
+    <button class="btn" id="installBtn">📲 ثبت التطبيق فالهاتف</button>
+    <p class="small">إلا ما بانش زر التثبيت: فـ iPhone ضغط Share ⬆️ ثم «Add to Home Screen». فـ Android: قائمة المتصفح ⋮ ثم «تثبيت التطبيق».</p>
+  </div>`;
+}
+function skeletonHTML(){return`<div class="skel"></div><div class="skel"></div><div class="skel" style="min-height:70px"></div>`}
 function viewHTML(){
-  const me=profile,other=profile==="a"?"b":"a";
-  return heroHTML(me)+editorHTML(me)+locationHTML(me)+summaryHTML(other)+locationHTML(other);
+  if(!identity)return"";
+  if(!initialSync&&slices.a.rev===0&&slices.b.rev===0)return skeletonHTML();
+  if(tab==="home"){
+    const o=other();
+    return heroHTML(o,o==="a"?"💙 حبيبك":"💗 حبيبتك")+locationHTML(o,false);
+  }
+  if(tab==="profile"){
+    const k=identity;
+    if(!isUnlocked())return heroHTML(k,"👤 بروفايلي")+pinCardHTML()+settingsHTML();
+    return heroHTML(k,"👤 بروفايلي")+editorHTML(k)+locationHTML(k,k==="b")+settingsHTML();
+  }
+  return"";
 }
 function daysLeft(d){if(!d)return null;const t=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)}
-function render(rebuild=true){
-  const ae=document.activeElement;
-  const typing=ae&&["INPUT","TEXTAREA","SELECT"].includes(ae.tagName);
-  if(rebuild||!typing){
-    const v=$("view");
-    const html=viewHTML();
-    if(v.innerHTML!==html){v.innerHTML=html;v.classList.remove("view");void v.offsetWidth;v.classList.add("view")}
-  }
-  $("navB").classList.toggle("sel",profile==="b");
-  $("navA").classList.toggle("sel",profile==="a");
-  $("thinkInfo").textContent=S.think.count?`تضغطات ${S.think.count} مرة 💗 · آخر مرة ${ago(S.think.last)}${S.think.by?" من "+S.think.by:""}`:"مازال ما تضغطاتش… جربها 💗";
+function renderShared(){
+  const sh=slices.shared,unlocked=isUnlocked();
+  $("thinkInfo").textContent=sh.think.count?`تضغطات ${sh.think.count} مرة 💗 · آخر مرة ${ago(sh.think.last)}${sh.think.by?" من "+sh.think.by:""}`:"مازال ما تضغطاتش… جربها 💗";
+  $("sharedLock").innerHTML=unlocked?"":`<div class="card lockNote">🔒 المشترك كيتعدل غير ملي تفتح بروفيلك بـ PIN. <button class="btn" id="goProfileBtn" style="margin-top:10px">مشي لبروفايلي 👤</button></div>`;
   const labels={meeting:"🤝 يوم اللقاء",birthday:"🎂 عيد الميلاد",anniversary:"💍 ذكرى خاصة"};
-  $("countdowns").innerHTML=Object.keys(labels).map(k=>{const d=daysLeft(S.cd[k]);
+  $("countdowns").innerHTML=Object.keys(labels).map(k=>{const d=daysLeft(sh.cd[k]);
     return`<div class="cd"><span>${labels[k]}</span><span>${d===null?"—":d===0?"<b>اليوم! 🎉</b>":d>0?`بقات <b>${d}</b> يوم`:`فات بـ ${-d} يوم`}</span></div>`}).join("");
-  for(const k of Object.keys(labels))if(document.activeElement!==$("cd_"+k))$("cd_"+k).value=S.cd[k]||"";
-  $("notes").innerHTML=S.notes.map((n,i)=>`<li><span>${esc(n)}</span><button data-note="${i}">حيد</button></li>`).join("")||'<li class="small">مازال خاوية 🌸</li>';
-  $("memories").innerHTML=S.memories.map((m,i)=>`<img class="mem" src="${esc(m)}" alt="ذكرى" loading="lazy"><button class="btn pink" data-mem="${i}" style="margin:0 0 12px">حيد هاد الصورة</button>`).join("")||'<p class="small">زيدو أول صورة ديالكم 📸</p>';
-  const slt=$("samiLocTime");if(slt)slt.textContent=ago(Date.now());
+  for(const k of Object.keys(labels)){const el=$("cd_"+k);el.disabled=!unlocked;if(document.activeElement!==el)el.value=sh.cd[k]||""}
+  $("notes").innerHTML=sh.notes.length?sh.notes.map((n,i)=>`<li><span>${esc(n)}</span>${unlocked?`<button data-note="${i}" aria-label="حيد الملاحظة">حيد</button>`:""}</li>`).join("")
+    :`<li class="empty" style="justify-content:center"><span><span class="big">🌸</span>مازال خاوية، زيدو أول ملاحظة</span></li>`;
+  $("memories").innerHTML=sh.memories.length?sh.memories.map((m,i)=>`<img class="mem" src="${esc(m)}" alt="ذكرى" loading="lazy" onerror="this.style.display='none'">${unlocked?`<button class="btn pink" data-mem="${i}" style="margin:0 0 12px">حيد هاد الصورة</button>`:""}`).join("")
+    :`<div class="empty"><span class="big">📸</span>زيدو أول صورة ديالكم</div>`;
+  for(const id of["noteText","noteAdd","memUrl","memAdd","thinkBtn"])$(id).disabled=!unlocked;
 }
-function setProfile(p){
-  profile=p;localStorage.setItem("halatna-profile",p);
-  render(true);window.scrollTo({top:0,behavior:"smooth"});
-  toast(p==="a"?"💙 بروفيلك، عدّل حالتك":"💗 حالتها قدامك");
+function renderPicker(){
+  if(identity){$("picker").innerHTML="";return}
+  $("picker").innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-label="شكون نتا">
+    <div class="card pickCard">
+      <h2 style="font-size:30px">شكون نتا؟ 💙💗</h2>
+      <p class="small">اختار راسك مرة وحدة فهاد الهاتف. الرئيسية غادي تبين ليك حالة الآخر، وبلاصتك الخاصة غادي تحميها بـ PIN ديالك 🔒</p>
+      <button class="pickBtn pickA" data-pick="a">سامي 💙</button>
+      <button class="pickBtn pickB" data-pick="b">حبيبتي 💗</button>
+    </div></div>`;
 }
-$("navB").addEventListener("click",()=>setProfile("b"));
-$("navA").addEventListener("click",()=>setProfile("a"));
-$("navS").addEventListener("click",()=>{
-  document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.remove("sel"));
-  $("navS").classList.add("sel");
-  $("shared").scrollIntoView({behavior:"smooth"});
-  setTimeout(()=>render(false),900);
-});
+function render(rebuild=true){
+  renderPicker();
+  const ae=document.activeElement;
+  const typing=ae&&["INPUT","TEXTAREA","SELECT"].includes(ae.tagName)&&ae.type!=="range";
+  $("shared").hidden=tab!=="shared";
+  if(tab!=="shared"&&(rebuild||!typing)){
+    const v=$("view"),html=viewHTML();
+    if(v.innerHTML!==html){v.innerHTML=html;v.classList.remove("view");void v.offsetWidth;v.classList.add("view")}
+  }else if(tab==="shared"){$("view").innerHTML=""}
+  $("navHome").classList.toggle("sel",tab==="home");
+  $("navProfile").classList.toggle("sel",tab==="profile");
+  $("navShared").classList.toggle("sel",tab==="shared");
+  renderShared();updateConn();
+}
+function setTab(t){tab=t;buzz();render(true);window.scrollTo({top:0,behavior:"smooth"})}
+$("navHome").addEventListener("click",()=>setTab("home"));
+$("navProfile").addEventListener("click",()=>setTab("profile"));
+$("navShared").addEventListener("click",()=>setTab("shared"));
+function validPin(v){return/^\d{4}$/.test(v)}
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.dataset&&t.dataset.k){const k=t.dataset.k,f=t.dataset.f;S[k][f]=f==="battery"?+t.value:t.value;changed(k)}
-  if(t.id&&t.id.startsWith("cd_")){S.cd[t.id.slice(3)]=t.value;changed()}
-  if(t.id==="herCity"){S.herLoc.city=t.value;S.herLoc.updated=Date.now();S.b.city=t.value;changed("b")}
+  if(t.dataset&&t.dataset.f){
+    if(!isUnlocked())return;
+    const f=t.dataset.f;
+    slices[identity].person[f]=f==="battery"?+t.value:t.value;
+    if(f==="battery"&&$("battVal"))$("battVal").textContent=t.value+"%";
+    changedOwn(false);
+  }
+  if(t.id&&t.id.startsWith("cd_")){if(isUnlocked()){slices.shared.cd[t.id.slice(3)]=t.value;changedShared(false)}}
+  if(t.id==="herCity"&&identity==="b"&&isUnlocked()){
+    slices.b.herLoc.city=t.value;slices.b.herLoc.updated=Date.now();slices.b.person.city=t.value;changedOwn(false);
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="noteText")$("noteAdd").click();
+  if(e.key==="Enter"&&e.target.id==="pinEnter")$("pinUnlockBtn")?.click();
 });
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button")||e.target;
-  if(t.dataset&&t.dataset.chip){S[t.dataset.k][t.dataset.chip]=t.dataset.v;changed(t.dataset.k);return}
-  if(t.id==="thinkBtn"){
-    S.think.count++;S.think.last=Date.now();S.think.by=S[profile].name;changed();
-    toast("وصلاتها 💗 كنفكر فيك");
+  if(t.dataset&&t.dataset.pick){
+    identity=t.dataset.pick;localStorage.setItem("halatna-identity",identity);
+    buzz();tab=isUnlocked()?"home":"profile";render(true);
+    toast(identity==="a"?"مرحبا سامي 💙":"مرحبا بيك 💗");
+    return;
   }
-  if(t.id==="noteAdd"&&$("noteText").value.trim()){S.notes.push($("noteText").value.trim());$("noteText").value="";changed()}
-  if(t.dataset&&t.dataset.note!==undefined){S.notes.splice(+t.dataset.note,1);changed()}
-  if(t.id==="memAdd"&&$("memUrl").value.trim()){S.memories.push($("memUrl").value.trim());$("memUrl").value="";changed()}
-  if(t.dataset&&t.dataset.mem!==undefined){S.memories.splice(+t.dataset.mem,1);changed()}
-  if(t.dataset&&t.dataset.batt){const k=t.dataset.batt;
-    if(navigator.getBattery){const b=await navigator.getBattery();S[k].battery=Math.round(b.level*100);changed(k);toast("🔋 البطارية تحدثات")}
-    else toast("هاد المتصفح ما كيعطيش البطارية، حرك المؤشر 🔋")}
+  if(t.dataset&&t.dataset.switch){
+    identity=t.dataset.switch;localStorage.setItem("halatna-identity",identity);
+    buzz();render(true);
+    toast(isUnlocked()?"تبدلات الهوية ✅":"تبدلات الهوية — دخل PIN باش تعدل 🔒");
+    return;
+  }
+  if(t.dataset&&t.dataset.chip){
+    if(!isUnlocked())return;
+    slices[identity].person[t.dataset.chip]=t.dataset.v;buzz();changedOwn(true);return;
+  }
+  if(t.id==="pinSetBtn"){
+    const p1=$("pinNew").value,p2=$("pinNew2").value;
+    if(!validPin(p1))return toast("PIN خاصو يكون 4 أرقام 🔢");
+    if(p1!==p2)return toast("PIN ما متطابقش، عاود 🔁");
+    if(slices[identity].pinHash)return toast("هاد البروفيل عندو PIN أصلا 🔒"),render(true);
+    slices[identity].pinHash=await hashPin(p1,identity);
+    bump(slices[identity]);setUnlocked(identity);publishSlice(identity,true);
+    buzz();render(true);toast("🔒 تصاوب PIN، بلاصتك محمية دابا");
+    return;
+  }
+  if(t.id==="pinUnlockBtn"){
+    const p=$("pinEnter").value;
+    if(!validPin(p))return toast("دخل PIN من 4 أرقام 🔢");
+    const h=await hashPin(p,identity);
+    if(h===slices[identity].pinHash){setUnlocked(identity);buzz();render(true);toast("🔓 تفتحات بلاصتك، مرحبا بيك")}
+    else{buzz();toast("❌ PIN غلط، عاود المحاولة")}
+    return;
+  }
+  if(t.id==="pinChangeBtn"){
+    const cur=$("pinCur").value,nw=$("pinChange").value;
+    if(!validPin(nw))return toast("PIN الجديد خاصو 4 أرقام 🔢");
+    if(await hashPin(cur,identity)!==slices[identity].pinHash)return toast("❌ PIN الحالي غلط");
+    slices[identity].pinHash=await hashPin(nw,identity);
+    bump(slices[identity]);setUnlocked(identity);publishSlice(identity,true);
+    render(true);toast("🔐 تبدل PIN بنجاح");
+    return;
+  }
+  if(t.id==="lockBtn"){lockProfile(identity);render(true);toast("🔒 تسدات بلاصتك فهاد الهاتف");return}
+  if(t.id==="goProfileBtn"){setTab("profile");return}
+  if(t.id==="installBtn"){installApp();return}
+  if(t.id==="thinkBtn"){
+    if(!isUnlocked())return toast("🔒 فتح بروفيلك بـ PIN أولا");
+    slices.shared.think.count++;slices.shared.think.last=Date.now();
+    slices.shared.think.by=slices[identity].person.name;
+    buzz();changedShared(true);toast("وصلات 💗 كنفكر فيك");
+  }
+  if(t.id==="noteAdd"&&$("noteText").value.trim()){
+    slices.shared.notes.push($("noteText").value.trim());$("noteText").value="";changedShared(true);
+  }
+  if(t.dataset&&t.dataset.note!==undefined){slices.shared.notes.splice(+t.dataset.note,1);changedShared(true)}
+  if(t.id==="memAdd"&&$("memUrl").value.trim()){
+    const u=$("memUrl").value.trim();
+    if(!/^https?:\/\//i.test(u))return toast("رابط الصورة خاصو يبدا بـ https:// 📸");
+    slices.shared.memories.push(u);$("memUrl").value="";changedShared(true);
+  }
+  if(t.dataset&&t.dataset.mem!==undefined){slices.shared.memories.splice(+t.dataset.mem,1);changedShared(true)}
+  if(t.id==="battBtn"){
+    if(!isUnlocked())return;
+    if(navigator.getBattery){const b=await navigator.getBattery();slices[identity].person.battery=Math.round(b.level*100);changedOwn(true);toast("🔋 البطارية تحدثات")}
+    else toast("هاد المتصفح ما كيعطيش البطارية، حرك المؤشر 🔋");
+  }
   if(t.id==="geoBtn"){
+    if(identity!=="b"||!isUnlocked())return;
     if(!navigator.geolocation)return toast("الموقع ما متاحش فهاد الهاتف 📍");
-    t.textContent="⏳ كنقلب على موقعك…";
+    t.textContent="⏳ كنقلب على موقعك…";t.disabled=true;
     navigator.geolocation.getCurrentPosition(p=>{
-      S.herLoc.lat=p.coords.latitude;S.herLoc.lng=p.coords.longitude;S.herLoc.updated=Date.now();
-      changed("b");loadWeather();toast("📍 موقعك تبين ليه دابا");
+      slices.b.herLoc.lat=p.coords.latitude;slices.b.herLoc.lng=p.coords.longitude;slices.b.herLoc.updated=Date.now();
+      changedOwn(true);loadWeather();toast("📍 موقعك تبين ليه دابا");
     },()=>{toast("ما قدرناش نجيبو الموقع، سمحي للمتصفح ولا كتبي مدينتك 🌸");render(true)},
     {enableHighAccuracy:true,timeout:15000});
   }
@@ -384,32 +571,38 @@ async function fetchWeather(key,lat,lng){
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code`);
     const j=await r.json(),c=j.current;
     const icons=[[0,"☀️"],[3,"⛅"],[48,"🌫️"],[67,"🌧️"],[77,"❄️"],[82,"🌦️"],[99,"⛈️"]];
-    const icon=(icons.find(i=>c.weather_code<=i[0])||[0,"🌤️"])[1];
-    weather[key]={temp:Math.round(c.temperature_2m),icon};
+    weather[key]={temp:Math.round(c.temperature_2m),icon:(icons.find(i=>c.weather_code<=i[0])||[0,"🌤️"])[1]};
     render(false);
-  }catch(e){}
+  }catch(e){/* الجو اختياري، الصفحة كتكمل بلا بيه */}
 }
 function loadWeather(){
   fetchWeather("a",BERLIN.lat,BERLIN.lng);
-  if(S.herLoc.lat)fetchWeather("b",S.herLoc.lat,S.herLoc.lng);
+  if(slices.b.herLoc.lat)fetchWeather("b",slices.b.herLoc.lat,slices.b.herLoc.lng);
 }
-render();loadWeather();
-const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
-let brokerIdx=0,fails=0;
-function setConn(cls,txt){$("conn").className=cls;$("connTxt").textContent=txt}
-function connectMQTT(){
-  client=mqtt.connect(BROKERS[brokerIdx],{clientId:"halatna-"+Math.random().toString(16).slice(2),reconnectPeriod:3000,clean:true,connectTimeout:8000});
-  client.on("connect",()=>{fails=0;setConn("on","متصل، التحديثات مباشرة 💗");client.subscribe(TOPIC,{qos:1});if(S.rev>0)publish()});
-  client.on("reconnect",()=>{setConn("","كنعاود الاتصال…");if(++fails>3){fails=0;brokerIdx=(brokerIdx+1)%BROKERS.length;client.end(true);connectMQTT()}});
-  client.on("offline",()=>setConn("off","ما كاينش اتصال"));
-  client.on("message",(topic,payload)=>{
-    try{const incoming=JSON.parse(payload.toString());
-      if(incoming&&incoming.rev>S.rev){applying=true;S=incoming;render();applying=false;loadWeather()}
-    }catch(e){}
-  });
+/* سحب للتحديث */
+let pullY=null;
+document.addEventListener("touchstart",e=>{pullY=window.scrollY<=0?e.touches[0].clientY:null},{passive:true});
+document.addEventListener("touchend",e=>{
+  if(pullY!==null&&e.changedTouches[0].clientY-pullY>90){
+    toast("🔄 كنحدث…");render(true);loadWeather();
+    if(!connected){try{client.end(true)}catch(err){}brokerIdx=0;connectMQTT()}
+  }
+  pullY=null;
+},{passive:true});
+/* تثبيت التطبيق */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
+async function installApp(){
+  if(deferredPrompt){deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;
+    toast(r.outcome==="accepted"?"📲 كيتثبت التطبيق…":"صافي، تقدر تثبتو من بعد 🌸")}
+  else if(/iphone|ipad/i.test(navigator.userAgent))toast("فـ iPhone: Share ⬆️ ثم Add to Home Screen 📲");
+  else toast("من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» 📲");
 }
-connectMQTT();
-setInterval(()=>{render(false);const slt=$("samiLocTime");if(slt)slt.textContent=ago(Date.now())},30000);
+if("serviceWorker"in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+render(true);loadWeather();connectMQTT();updateConn();
+setInterval(()=>{render(false)},30000);
 setInterval(loadWeather,900000);
 </script>
 </body>
